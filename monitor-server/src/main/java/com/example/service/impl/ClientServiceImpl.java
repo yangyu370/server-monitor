@@ -2,14 +2,20 @@ package com.example.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.entity.dto.Client;
+import com.example.entity.dto.ClientDetail;
+import com.example.entity.vo.request.ClientDetailVO;
+import com.example.mapper.ClientDetailMapper;
 import com.example.mapper.ClientMapper;
 import com.example.service.ClientService;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -18,7 +24,8 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
 
     private final Map<Integer,Client> cacheClientId=new ConcurrentHashMap<>();
     private final Map<String,Client> cacheClientToken=new ConcurrentHashMap<>();
-
+    @Resource
+    ClientDetailMapper detailMapper;
     @PostConstruct
     public void init(){
         cacheClientId.clear();
@@ -47,6 +54,17 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
         return cacheClientId.get(id);
     }
 
+    @Override
+    public void UpdateClientDetail(ClientDetailVO vo,Client client) {
+         ClientDetail detail=new ClientDetail();
+         BeanUtils.copyProperties(vo,detail);
+         detail.setId(client.getId());
+         if(Objects.nonNull(detailMapper.selectById(client.getId()))){
+             detailMapper.updateById(detail);
+         }else{
+           detailMapper.insert(detail);
+         }
+         }
     private String generateNewToken() {
         String CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         SecureRandom random = new SecureRandom();

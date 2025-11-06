@@ -1,10 +1,12 @@
 package com.example.utils;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.example.entity.BaseDetail;
 import com.example.entity.ConnectionConfig;
 import com.example.entity.Response;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +23,6 @@ public class NetUtils {
     @Lazy
     @Resource
     ConnectionConfig config;
-
     public boolean registerToServer(String address,String token){
         log.info("正在向服务端注册，请稍后...");
         Response response =this.doGet("/register",address,token);
@@ -31,6 +32,14 @@ public class NetUtils {
             log.error("客户端注册失败：{}",response.message());
         }
         return response.success();
+    }
+    public void UpdateBaseDetail(BaseDetail detail){
+        Response response = this.doPost("/detail", detail);
+        if(response.success()){
+            log.info("系统信息已更新完成");
+        }else{
+            log.error("系统信息更新失败：{}",response.message());
+        }
     }
     private Response doGet(String url){
         return this.doGet(url,config.getAddress(),config.getToken());
@@ -44,9 +53,23 @@ public class NetUtils {
             HttpResponse<String> response=client.send(request,HttpResponse.BodyHandlers.ofString());
             return JSONObject.parseObject(response.body()).to(Response.class);
         }catch (Exception e){
-            log.error("在发起服务端时请求出现问题",e);
+            log.error("在发起服务端请求时出现问题",e);
             return Response.ErrorResponse(e);
         }
-
+    }
+    private Response doPost(String url,Object data ){
+        try{
+            String rawData=JSONObject.from(data).toJSONString();
+            HttpRequest request=HttpRequest.newBuilder().POST(HttpRequest.BodyPublishers.ofString(rawData))
+                    .uri(new URI(config.getAddress()+"/monitor"+url))
+                    .header("authorization",config.getToken())
+                    .header("Content-Type","application/json")
+                    .build();
+            HttpResponse<String> response=client.send(request,HttpResponse.BodyHandlers.ofString());
+            return JSONObject.parseObject(response.body()).to(Response.class);
+        }catch (Exception e){
+            log.error("在发起服务端请求时出现问题",e);
+            return Response.ErrorResponse(e);
+        }
     }
 }
