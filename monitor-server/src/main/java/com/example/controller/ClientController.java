@@ -2,6 +2,7 @@ package com.example.controller;
 
 import com.example.entity.RestBean;
 import com.example.entity.vo.request.ClientDetailVO;
+import com.example.entity.vo.request.RuntimeDetailVO;
 import com.example.service.ClientService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -23,5 +24,10 @@ public class ClientController {
     public RestBean<Void> updateClientDetail(@RequestAttribute(Const.ATTR_Client) Client client, @RequestBody @Valid ClientDetailVO vo){
         clientService.UpdateClientDetail(vo,client);
         return RestBean.success();
+    }
+    @PostMapping("/runtime")
+    public RestBean<Void> updateRuntimeDetail(@RequestAttribute(Const.ATTR_Client) Client client, @RequestBody @Valid RuntimeDetailVO vo){
+         clientService.UpdateRuntimeDetail(vo,client);
+         return RestBean.success();
     }
 }

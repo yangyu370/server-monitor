@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.entity.dto.Client;
 import com.example.entity.dto.ClientDetail;
 import com.example.entity.vo.request.ClientDetailVO;
+import com.example.entity.vo.request.RuntimeDetailVO;
 import com.example.mapper.ClientDetailMapper;
 import com.example.mapper.ClientMapper;
 import com.example.service.ClientService;
@@ -36,7 +37,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
     public boolean verifyAndRegister(String token) {
         if(this.registerToken.equals(token)){
             int id=this.randomId();
-            Client client=new Client(id,"未命名主机",token,new Date());
+            Client client=new Client(id,"未命名主机",token,new Date(),"cn","未命名节点");
             if(this.save(client)){
                 registerToken=this.generateNewToken();
                 return true;
@@ -65,6 +66,13 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
            detailMapper.insert(detail);
          }
          }
+    private Map<Integer,RuntimeDetailVO> currentRuntime=new ConcurrentHashMap<>();
+    @Override
+    public void UpdateRuntimeDetail(RuntimeDetailVO vo, Client client) {
+        currentRuntime.put(client.getId(),vo);
+        System.out.println(vo);
+    }
+
     private String generateNewToken() {
         String CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         SecureRandom random = new SecureRandom();

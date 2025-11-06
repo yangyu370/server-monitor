@@ -1,0 +1,27 @@
+package com.example.config;
+
+import com.example.task.MonitorJobBean;
+import lombok.extern.slf4j.Slf4j;
+import org.quartz.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+@Slf4j
+@Configuration
+public class QuartzConfiguration {
+    @Bean
+    public JobDetail JobDetailFactoryBean(MonitorJobBean monitorJobBean){
+        return JobBuilder.newJob(MonitorJobBean.class)
+                .withIdentity("monitor-task")
+                .storeDurably()
+                .build();
+    }
+    @Bean
+    public Trigger cronTriggerFactoryBean(JobDetail jobDetail){
+        CronScheduleBuilder cron=CronScheduleBuilder.cronSchedule("*/10 * * * * ?");
+        return TriggerBuilder.newTrigger()
+                .forJob(jobDetail)
+                .withIdentity("monitor-trigger")
+                .withSchedule(cron)
+                .build();
+    }
+}
