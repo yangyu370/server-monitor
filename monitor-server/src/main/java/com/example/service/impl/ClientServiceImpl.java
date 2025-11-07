@@ -8,6 +8,7 @@ import com.example.entity.vo.request.RuntimeDetailVO;
 import com.example.mapper.ClientDetailMapper;
 import com.example.mapper.ClientMapper;
 import com.example.service.ClientService;
+import com.example.utils.InfluxDbUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +19,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> implements ClientService {
@@ -25,8 +27,11 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
 
     private final Map<Integer,Client> cacheClientId=new ConcurrentHashMap<>();
     private final Map<String,Client> cacheClientToken=new ConcurrentHashMap<>();
+    private final ReentrantLock lock=new ReentrantLock();
     @Resource
     ClientDetailMapper detailMapper;
+    @Resource
+    InfluxDbUtils influx;
     @PostConstruct
     public void init(){
         cacheClientId.clear();
@@ -35,15 +40,20 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
     }
     @Override
     public boolean verifyAndRegister(String token) {
-        if(this.registerToken.equals(token)){
-            int id=this.randomId();
-            Client client=new Client(id,"未命名主机",token,new Date(),"cn","未命名节点");
-            if(this.save(client)){
-                registerToken=this.generateNewToken();
-                return true;
+        lock.lock();
+        try{
+            if(this.registerToken.equals(token)){
+                int id=this.randomId();
+                Client client=new Client(id,"未命名主机",token,new Date(),"cn","未命名节点");
+                if(this.save(client)){
+                    registerToken=this.generateNewToken();
+                    return true;
+                }
             }
+            return false;
+        }finally {
+            lock.unlock();
         }
-        return false;
     }
 
     @Override
@@ -66,11 +76,11 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
            detailMapper.insert(detail);
          }
          }
-    private Map<Integer,RuntimeDetailVO> currentRuntime=new ConcurrentHashMap<>();
+    private final Map<Integer,RuntimeDetailVO> currentRuntime=new ConcurrentHashMap<>();
     @Override
     public void UpdateRuntimeDetail(RuntimeDetailVO vo, Client client) {
-        currentRuntime.put(client.getId(),vo);
-        System.out.println(vo);
+        currentRuntime.put(client.getId(), vo);
+        influx.writeRuntimeData(client.getId(),vo);
     }
 
     private String generateNewToken() {
