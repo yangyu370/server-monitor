@@ -27,11 +27,11 @@ const router = createRouter({
                 {
                     path:'',
                     name: 'manage',
-                    component:()=> import('@/views/main/manage.vue')
+                    component:()=> import('@/views/main/Manage.vue')
                 },{
                     path:'/security',
                     name: 'security',
-                    component:()=> import('@/views/main/security.vue')
+                    component:()=> import('@/views/main/Security.vue')
                 },
             ]
         }

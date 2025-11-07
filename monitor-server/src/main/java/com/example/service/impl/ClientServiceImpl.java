@@ -1,10 +1,13 @@
 package com.example.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.entity.dto.Client;
 import com.example.entity.dto.ClientDetail;
 import com.example.entity.vo.request.ClientDetailVO;
+import com.example.entity.vo.request.RenameClientVO;
 import com.example.entity.vo.request.RuntimeDetailVO;
+import com.example.entity.vo.response.ClientPreviewVO;
 import com.example.mapper.ClientDetailMapper;
 import com.example.mapper.ClientMapper;
 import com.example.service.ClientService;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,6 +85,26 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
     public void UpdateRuntimeDetail(RuntimeDetailVO vo, Client client) {
         currentRuntime.put(client.getId(), vo);
         influx.writeRuntimeData(client.getId(),vo);
+    }
+
+    @Override
+    public List<ClientPreviewVO> listAllClient() {
+        return cacheClientId.values().stream().map(client -> {
+            ClientPreviewVO vo=client.asViewObject(ClientPreviewVO.class);
+            BeanUtils.copyProperties(detailMapper.selectById(client.getId()),vo);
+            RuntimeDetailVO runtimeDetailVO = currentRuntime.get(client.getId());
+            if(runtimeDetailVO != null&&System.currentTimeMillis()-runtimeDetailVO.getTimestamp()<1000*60) {
+                BeanUtils.copyProperties(runtimeDetailVO, vo);
+                vo.setOnline(true);
+            }
+            return vo;
+        }).toList();
+    }
+
+    @Override
+    public void RenameClient(RenameClientVO vo) {
+        this.update(Wrappers.<Client>update().eq("id",vo.getId()).set("name",vo.getName()));
+        this.init();
     }
 
     private String generateNewToken() {
