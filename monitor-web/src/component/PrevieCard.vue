@@ -1,31 +1,10 @@
 <script setup>
-import {fitByUnit} from "@/tools/index.js"
-import {post} from "@/net/index.js"
-import {useClipboard} from "@vueuse/core";
-import {ElMessage,ElMessageBox} from "element-plus";
+import {fitByUnit, percentageToStatus} from "@/tools/index.js"
+import {copyIp,rename} from "@/tools";
 const props = defineProps({
   data: Object,
   update: Function
 })
-const {copy}=useClipboard()
-const copyIp=()=>copy(props.data.ip).then(()=>{ElMessage.success("已拷贝ip地址至剪贴板")})
-function rename() {
-  ElMessageBox.prompt('请输入新的服务器主机名称', '修改名称', {
-    confirmButtonText: '确认',
-    cancelButtonText: '取消',
-    inputValue: props.data.name,
-    inputPattern: /^[a-zA-Z0-9_\u4e00-\u9fa5]{1,10}$/,
-    inputErrorMessage: '名称只能包含中英文字符、数字和下划线',
-  }).then(({ value }) => post('/api/monitor/rename', {
-        id: props.data.id,
-        name: value
-      }, () => {
-        ElMessage.success('主机名称已更新')
-        props.update()
-      })
-  )
-}
-
 </script>
 <template>
  <div class="instance-card">
@@ -34,7 +13,7 @@ function rename() {
        <div class="name">
          <span :class="`flag-icon flag-icon-${data.location}`"></span>
          <span style="margin: 0 5px">{{ data.name }}</span>
-         <i class="fa-solid fa-pen-to-square interact-item" @click.stop="rename"></i>
+         <i class="fa-solid fa-pen-to-square interact-item" @click.stop="rename(data.id, data.name, update)"></i>
        </div>
        <div class="os">
          操作系统：{{data.osName}}{{data.osVersion}}
@@ -52,7 +31,7 @@ function rename() {
    <el-divider style="margin: 10px 0"/>
    <div class="network">
      <span style="margin-right:10px">公网IP：{{data.ip}}</span>
-     <i class="fa-solid fa-copy interact-item" style="color:dodgerblue" @click.stop="copyIp"></i>
+     <i class="fa-solid fa-copy interact-item" style="color:dodgerblue" @click.stop="copyIp(data.ip)"></i>
    </div>
    <div class="cpu">
      <span>处理器：{{data.cpuName}}</span>
@@ -65,11 +44,11 @@ function rename() {
    </div>
    <div class="progress">
      <span>CPU:<b>{{(data.cpuUsage*100).toFixed(1)}}%</b></span>
-     <el-progress :percentage="data.cpuUsage*100" :stroke-width="5" :show-text="false" status="success"/>
+     <el-progress :percentage="data.cpuUsage*100" :stroke-width="5" :show-text="false" :status="percentageToStatus(data.cpuUsage*100)"/>
    </div>
    <div class="progress">
      <span>内存: <b>{{(data.memoryUsage).toFixed(1)}} GB</b></span>
-     <el-progress :percentage="(data.memoryUsage/data.memory)*100" :stroke-width="5" :show-text="false" status="success"/>
+     <el-progress :percentage="(data.memoryUsage/data.memory)*100" :stroke-width="5" :show-text="false" :status="percentageToStatus((data.memoryUsage/data.memory)*100)"/>
    </div>
    <div class="network-flow">
      <div>网络流量</div>
@@ -85,12 +64,6 @@ function rename() {
 </template>
 
 <style scoped>
-:deep(.el-progress-bar__outer){
-  background: #18cb1822;
-}
-:deep(.el-progress-bar__inner){
-  background: #18cb18;
-}
 .dark .instance-card{
   color:#d9d9d9;
 }

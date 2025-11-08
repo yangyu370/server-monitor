@@ -6,8 +6,11 @@ import com.example.entity.dto.Client;
 import com.example.entity.dto.ClientDetail;
 import com.example.entity.vo.request.ClientDetailVO;
 import com.example.entity.vo.request.RenameClientVO;
+import com.example.entity.vo.request.RenameNodeVO;
 import com.example.entity.vo.request.RuntimeDetailVO;
+import com.example.entity.vo.response.ClientDetailsVO;
 import com.example.entity.vo.response.ClientPreviewVO;
+import com.example.entity.vo.response.RuntimeHistoryVO;
 import com.example.mapper.ClientDetailMapper;
 import com.example.mapper.ClientMapper;
 import com.example.service.ClientService;
@@ -93,7 +96,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
             ClientPreviewVO vo=client.asViewObject(ClientPreviewVO.class);
             BeanUtils.copyProperties(detailMapper.selectById(client.getId()),vo);
             RuntimeDetailVO runtimeDetailVO = currentRuntime.get(client.getId());
-            if(runtimeDetailVO != null&&System.currentTimeMillis()-runtimeDetailVO.getTimestamp()<1000*60) {
+            if(this.isOnline(runtimeDetailVO)) {
                 BeanUtils.copyProperties(runtimeDetailVO, vo);
                 vo.setOnline(true);
             }
@@ -105,6 +108,38 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
     public void RenameClient(RenameClientVO vo) {
         this.update(Wrappers.<Client>update().eq("id",vo.getId()).set("name",vo.getName()));
         this.init();
+    }
+
+    @Override
+    public ClientDetailsVO clientDetails(int clientId) {
+        ClientDetailsVO vo=this.cacheClientId.get(clientId).asViewObject(ClientDetailsVO.class);
+        BeanUtils.copyProperties(detailMapper.selectById(clientId),vo);
+        vo.setOnline(this.isOnline(currentRuntime.get(clientId)));
+        return vo;
+    }
+
+    @Override
+    public void RenameNode(RenameNodeVO vo) {
+        this.update(Wrappers.<Client>update().eq("id",vo.getId()).set("node",vo.getNode())
+                .set("location",vo.getLocation()));
+        this.init();
+    }
+
+    @Override
+    public RuntimeDetailVO clientRuntimeNow(int clientId) {
+        return currentRuntime.get(clientId);
+    }
+
+    @Override
+    public RuntimeHistoryVO clientRuntimeHistory(int clientId) {
+        RuntimeHistoryVO vo=influx.readRuntimeHistory(clientId);
+        ClientDetail detail=detailMapper.selectById(clientId);
+        BeanUtils.copyProperties(detail,vo);
+        return vo;
+    }
+
+    private boolean isOnline(RuntimeDetailVO runtime){
+        return runtime != null&&System.currentTimeMillis()-runtime.getTimestamp()<1000*60;
     }
 
     private String generateNewToken() {
