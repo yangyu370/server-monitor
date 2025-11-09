@@ -1,5 +1,5 @@
 <script setup >
-import {onMounted, ref, watch} from "vue";
+import {onMounted, watch} from "vue";
 import {defaultOption, doubleSeries, singleSeries} from "@/echarts";
 import * as echarts from 'echarts'
 const charts = []

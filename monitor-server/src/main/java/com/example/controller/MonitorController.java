@@ -50,4 +50,15 @@ public class MonitorController {
     public RestBean<RuntimeDetailVO> runtimeNow(@RequestParam Integer clientId){
         return RestBean.success(clientService.clientRuntimeNow(clientId));
     }
+
+    @GetMapping("/register")
+    public RestBean<String> RegisterToken(){
+        return RestBean.success(clientService.registerToken());
+    }
+    @GetMapping("/delete")
+    public RestBean<String> deleteClient(int clientId){
+        clientService.DeleteClient(clientId);
+        return RestBean.success();
+    }
+
 }

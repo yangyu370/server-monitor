@@ -45,6 +45,12 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
         cacheClientToken.clear();
         this.list().forEach(this::addClientCache);
     }
+
+    @Override
+    public String registerToken() {
+        return registerToken;
+    }
+
     @Override
     public boolean verifyAndRegister(String token) {
         lock.lock();
@@ -53,6 +59,7 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
                 int id=this.randomId();
                 Client client=new Client(id,"未命名主机",token,new Date(),"cn","未命名节点");
                 if(this.save(client)){
+                    this.addClientCache(client);
                     registerToken=this.generateNewToken();
                     return true;
                 }
@@ -138,6 +145,14 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
         return vo;
     }
 
+    @Override
+    public void DeleteClient(int clientId) {
+        this.removeById(clientId);
+        detailMapper.deleteById(clientId);
+        this.init();
+        currentRuntime.remove(clientId);
+    }
+
     private boolean isOnline(RuntimeDetailVO runtime){
         return runtime != null&&System.currentTimeMillis()-runtime.getTimestamp()<1000*60;
     }
@@ -148,7 +163,6 @@ public class ClientServiceImpl extends ServiceImpl<ClientMapper, Client> impleme
         StringBuilder sb = new StringBuilder(24);
         for (int i = 0; i < 24; i++)
             sb.append(CHARACTERS.charAt(random.nextInt(CHARACTERS.length())));
-        System.out.println(sb);
         return sb.toString();
     }
     private int randomId(){

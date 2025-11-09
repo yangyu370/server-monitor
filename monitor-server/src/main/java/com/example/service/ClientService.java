@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 public interface ClientService extends IService<Client> {
+    String registerToken();
     boolean verifyAndRegister(String token);
     Client findClientByToken(String token);
     Client findClientById(int id);
@@ -25,4 +26,5 @@ public interface ClientService extends IService<Client> {
     void RenameNode(RenameNodeVO vo);
     RuntimeDetailVO clientRuntimeNow(int clientId);
     RuntimeHistoryVO clientRuntimeHistory(int clientId);
+    void DeleteClient(int clientId);
 }
