@@ -5,7 +5,11 @@ import {computed, reactive, ref} from "vue";
 import ClientDetails from "@/component/ClientDetails.vue";
 import RegisterCard from "@/component/RegisterCard.vue";
 import {Plus} from "@element-plus/icons-vue";
+import {useRoute, useRouter} from "vue-router";
 const list=ref([])
+
+const router=useRoute()
+
 const locations = [
   {name: 'cn', desc: '中国大陆'},
   {name: 'hk', desc: '香港'},
@@ -15,10 +19,10 @@ const locations = [
   {name: 'kr', desc: '韩国'},
   {name: 'de', desc: '德国'}
 ]
-
-const updateList=()=>get('api/monitor/list',data=>{
-  list.value=data
-})
+const updateList=()=>{
+  if(router.name === 'manage')
+   get('api/monitor/list',data=> list.value=data)
+}
 const checkedNodes = ref([])
 const clientList =  computed(() => {
   if(checkedNodes.value.length === 0) {
