@@ -161,7 +161,7 @@ function updateDetails(){
           <i class="fa-solid fa-microchip"></i>&nbsp
           <span style="margin-right: 10px">{{` ${details.base.cpuCore} Core /`}}</span>
           <i class="fa-solid fa-memory"></i>&nbsp
-          <span>{{`${details.base.memory} GB`}}</span>
+          <span>{{`${details.base.memory.toFixed(1)} GB`}}</span>
          </span>
           </div>
           <div>
@@ -187,7 +187,7 @@ function updateDetails(){
                          :percentage="now.memoryUsage/details.base.memory*100"
                          :status="percentageToStatus(now.memoryUsage/details.base.memory*100)">
               <div style="font-size: 16px;font-weight: bold;color: initial">内存</div>
-              <div style="font-size: 13px;color: grey;margin-top: 5px">{{(now.memoryUsage).toFixed(1)}} GB</div>
+              <div style="font-size: 13px;color: grey;margin-top: 5px"> {{ Number(now.memoryUsage || 0).toFixed(1) }} GB</div>
             </el-progress>
             <div style="flex: 1;margin-left: 30px;display: flex;flex-direction: column;height: 80px">
               <div style="flex: 1;font-size: 14px">

@@ -1,14 +1,33 @@
 <script setup>
 import PrevieCard from "@/component/PrevieCard.vue";
 import {get} from "@/net/index.js"
-import {reactive, ref} from "vue";
+import {computed, reactive, ref} from "vue";
 import ClientDetails from "@/component/ClientDetails.vue";
 import RegisterCard from "@/component/RegisterCard.vue";
 import {Plus} from "@element-plus/icons-vue";
 const list=ref([])
+const locations = [
+  {name: 'cn', desc: '中国大陆'},
+  {name: 'hk', desc: '香港'},
+  {name: 'jp', desc: '日本'},
+  {name: 'us', desc: '美国'},
+  {name: 'sg', desc: '新加坡'},
+  {name: 'kr', desc: '韩国'},
+  {name: 'de', desc: '德国'}
+]
+
 const updateList=()=>get('api/monitor/list',data=>{
   list.value=data
 })
+const checkedNodes = ref([])
+const clientList =  computed(() => {
+  if(checkedNodes.value.length === 0) {
+    return list.value
+  } else {
+    return list.value.filter(item => checkedNodes.value.indexOf(item.location) >= 0)
+  }
+})
+
 const detail=reactive({
   show:false,
   id:-1
@@ -44,8 +63,16 @@ updateList()
       </div>
     </div>
     <el-divider style="margin: 10px 0" />
+    <div style="margin-bottom: 20px">
+      <el-checkbox-group v-model="checkedNodes">
+        <el-checkbox v-for="node in locations" :key="node" :label="node.name" border>
+          <span :class="`flag-icon flag-icon-${node.name}`"></span>
+          <span style="font-size: 13px;margin-left: 10px">{{node.desc}}</span>
+        </el-checkbox>
+      </el-checkbox-group>
+    </div>
     <div class="card-list" v-if="list.length">
-      <previe-card v-for="item in list" :data="item" :update="updateList"
+      <previe-card v-for="item in clientList" :data="item" :update="updateList"
                    @click="displayClientDetails(item.id)"/>
     </div>
     <el-empty description="还没有任何主机哦,点击右上角添加一个吧" v-else/>
@@ -61,6 +88,12 @@ updateList()
 </template>
 
 <style scoped>
+:deep(.el-checkbox-group .el-checkbox) {
+  margin-right: 10px;
+}
+:deep(.el-drawer__header) {
+  margin-bottom: 10px;
+}
 :deep(.el-drawer){
   margin:10px;
   height: calc(100% - 20px);
