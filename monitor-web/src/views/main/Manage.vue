@@ -6,10 +6,11 @@ import ClientDetails from "@/component/ClientDetails.vue";
 import RegisterCard from "@/component/RegisterCard.vue";
 import {Plus} from "@element-plus/icons-vue";
 import {useRoute, useRouter} from "vue-router";
+import {useStore} from "@/store";
 const list=ref([])
 
 const router=useRoute()
-
+const store=useStore()
 const locations = [
   {name: 'cn', desc: '中国大陆'},
   {name: 'hk', desc: '香港'},
@@ -63,7 +64,8 @@ updateList()
         </div>
       </div>
       <div>
-        <el-button :icon="Plus" type="success" plain="plain" @click="register.show=true">添加新主机</el-button>
+        <el-button :icon="Plus" type="primary" plain="plain" @click="register.show=true"
+        :disabled="!store.isAdmin">添加新主机</el-button>
       </div>
     </div>
     <el-divider style="margin: 10px 0" />
@@ -91,7 +93,7 @@ updateList()
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 :deep(.el-checkbox-group .el-checkbox) {
   margin-right: 10px;
 }

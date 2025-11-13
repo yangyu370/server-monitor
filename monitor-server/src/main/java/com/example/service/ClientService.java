@@ -8,6 +8,7 @@ import com.example.entity.vo.request.RenameNodeVO;
 import com.example.entity.vo.request.RuntimeDetailVO;
 import com.example.entity.vo.response.ClientDetailsVO;
 import com.example.entity.vo.response.ClientPreviewVO;
+import com.example.entity.vo.response.ClientSimpleVO;
 import com.example.entity.vo.response.RuntimeHistoryVO;
 import org.springframework.stereotype.Service;
 
@@ -27,4 +28,6 @@ public interface ClientService extends IService<Client> {
     RuntimeDetailVO clientRuntimeNow(int clientId);
     RuntimeHistoryVO clientRuntimeHistory(int clientId);
     void DeleteClient(int clientId);
+    List<ClientSimpleVO> listSimpleList();
+
 }
