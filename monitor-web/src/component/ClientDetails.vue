@@ -4,7 +4,7 @@ import {get,post} from "@/net";
 import {cpuNameToImage, osNameToIcon, copyIp, rename, percentageToStatus, fitByUnit} from "@/tools";
 import {ElMessage, ElMessageBox} from "element-plus";
 import RuntimeHistory from "@/component/RuntimeHistory.vue";
-import {Delete} from "@element-plus/icons-vue";
+import {Connection, Delete} from "@element-plus/icons-vue";
 const locations = [
   {name: 'cn', desc: '中国大陆'},
   {name: 'hk', desc: '香港'},
@@ -18,7 +18,7 @@ const props=defineProps({
   id:Number,
   update:Function,
 })
-const emits=defineEmits(['delete'])
+const emits=defineEmits(['delete','terminal'])
 const details=reactive({
   base:{},
   runtime:{
@@ -94,7 +94,8 @@ function updateDetails(){
             服务器详细信息
           </div>
           <div>
-            <el-button :icon="Delete" type="danger" plain @click="deleteClient">删除此主机</el-button>
+            <el-button :icon="Connection" type="primary" plain @click="emits('terminal',id)">SSH远程连接</el-button>
+            <el-button :icon="Delete" type="danger" plain @click="deleteClient" text>删除此主机</el-button>
           </div>
         </div>
 

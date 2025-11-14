@@ -5,16 +5,13 @@ import com.example.entity.dto.Account;
 import com.example.entity.vo.request.RenameClientVO;
 import com.example.entity.vo.request.RenameNodeVO;
 import com.example.entity.vo.request.RuntimeDetailVO;
-import com.example.entity.vo.response.ClientDetailsVO;
-import com.example.entity.vo.response.ClientPreviewVO;
-import com.example.entity.vo.response.ClientSimpleVO;
-import com.example.entity.vo.response.RuntimeHistoryVO;
+import com.example.entity.vo.request.SshConnectionVO;
+import com.example.entity.vo.response.*;
 import com.example.service.AccountService;
 import com.example.service.ClientService;
 import com.example.utils.Const;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -113,6 +110,26 @@ public class MonitorController {
         }else{
             return RestBean.noPermission();
         }
+    }
+
+    @PostMapping("/ssh-save")
+    public RestBean<Void> saveSshConnection(@RequestBody @Valid SshConnectionVO vo,
+                                            @RequestAttribute(Const.ATTR_USER_ROLE) String role,
+                                            @RequestAttribute(Const.ATTR_USER_ID) int uid){
+        if(this.permissionCheck(uid,role,vo.getId())) {
+           clientService.saveClientSshConnection(vo);
+           return RestBean.success();
+        }else
+            return RestBean.noPermission();
+    }
+    @GetMapping("/ssh")
+    public RestBean<SshSettingsVO> sshSetting(int clientId,
+                                              @RequestAttribute(Const.ATTR_USER_ROLE) String role,
+                                              @RequestAttribute(Const.ATTR_USER_ID) int uid){
+        if(this.permissionCheck(uid,role,clientId)){
+             return RestBean.success(clientService.sshSettings(clientId));
+        }else
+            return RestBean.noPermission();
     }
    private List<Integer> accountAccessClients(int uid){
        Account account = accountService.getById(uid);

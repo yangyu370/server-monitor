@@ -7,6 +7,7 @@ import RegisterCard from "@/component/RegisterCard.vue";
 import {Plus} from "@element-plus/icons-vue";
 import {useRoute, useRouter} from "vue-router";
 import {useStore} from "@/store";
+import TerminalWindow from "@/component/TerminalWindow.vue";
 const list=ref([])
 
 const router=useRoute()
@@ -48,6 +49,15 @@ const register=reactive({
 const refreshToken=()=>{
   get('api/monitor/register',token=> register.token=token)
 }
+function openTerminal(id){
+  terminal.show=true
+  terminal.id=id
+  detail.show=false
+}
+const terminal=reactive({
+  show:false,
+  id:-1,
+})
 setInterval(updateList,10000)
 updateList()
 </script>
@@ -84,11 +94,23 @@ updateList()
     <el-empty description="还没有任何主机哦,点击右上角添加一个吧" v-else/>
     <el-drawer :size="520" :show-close="false" v-model="detail.show"
                :with-header="false" v-if="list.length" @close="detail.id=-1">
-        <client-details :id="detail.id" :update="updateList" @delete="updateList"/>
+        <client-details :id="detail.id" :update="updateList" @delete="updateList" @terminal="openTerminal"/>
     </el-drawer>
     <el-drawer v-model="register.show" direction="btt" style="width: 600px;margin: 10px auto;"
                :with-header="false" size="320" @open="refreshToken">
       <register-card :token="register.token" />
+    </el-drawer>
+    <el-drawer style="width: 800px" :size="500" direction="btt"
+               v-model="terminal.show" :close-on-click-modal="false" @close="terminal.id=-1">
+      <template #header>
+        <div>
+          <div style="font-size: 18px;color: dodgerblue;font-weight: bold;">SSH远程连接</div>
+          <div style="font-size: 14px">
+            远程连接的建立将由服务端完成，因此在内网环境下也可以正常使用。
+          </div>
+        </div>
+      </template>
+      <terminal-window :id="terminal.id"/>
     </el-drawer>
   </div>
 </template>
