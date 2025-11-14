@@ -227,7 +227,7 @@ function updateDetails(){
   padding: 20px;
   height: 100%;
   .title{
-    color: limegreen;
+    color: dodgerblue;
     font-size: 18px;
     font-weight: bold;
   }

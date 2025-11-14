@@ -3,6 +3,7 @@ package com.example.controller;
 import com.example.entity.RestBean;
 import com.example.entity.vo.request.ChangePassWordVO;
 import com.example.entity.vo.request.CreateSubAccountVO;
+import com.example.entity.vo.request.ModifyEmailVO;
 import com.example.entity.vo.response.SubAccountVO;
 import com.example.service.AccountService;
 import jakarta.annotation.Resource;
@@ -40,5 +41,14 @@ public class UserController {
     @GetMapping("/sub/list")
     public RestBean<List<SubAccountVO>> listSubAccount(){
         return RestBean.success(accountService.listSubAccount());
+    }
+    @PostMapping("/modify-email")
+    public RestBean<Void> modifyEmail(@RequestAttribute(Const.ATTR_USER_ID) int userId,
+                                      @RequestBody @Valid ModifyEmailVO vo){
+        String message = accountService.modifyEmail(userId,vo);
+        if(message != null)
+            return RestBean.failure(400,message);
+        else
+          return RestBean.success();
     }
 }
