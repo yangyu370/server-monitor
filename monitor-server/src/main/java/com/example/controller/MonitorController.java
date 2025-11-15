@@ -96,7 +96,7 @@ public class MonitorController {
 
     @GetMapping("/register")
     public RestBean<String> RegisterToken(@RequestAttribute(Const.ATTR_USER_ROLE) String role){
-        if(this.isAdminAccount(Const.ROLE_ADMIN) ){
+        if(this.isAdminAccount(role) ){
             return RestBean.success(clientService.registerToken());
         }else
             return RestBean.noPermission();
